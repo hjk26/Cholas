@@ -20,6 +20,8 @@ private:
     void visit_action_decl(const std::shared_ptr<ActionDeclarationNode>& node);
     void visit_var_assign(const std::shared_ptr<VariableAssignmentNode>& node);
     void visit_expression(const std::shared_ptr<ExpressionNode>& node);
+    void visit_if_statement(const std::shared_ptr<IfStatementNode>& node);
+    void visit_while_statement(const std::shared_ptr<WhileStatementNode>& node);
     
     std::string get_stdlib_bootstrap();
 };

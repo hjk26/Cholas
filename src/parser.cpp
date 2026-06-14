@@ -44,36 +44,62 @@ std::shared_ptr<ProgramNode> Parser::parse() {
 }
 
 std::shared_ptr<ASTNode> Parser::parse_statement() {
-    // Check for control flow keywords
-    if (match(TokenType::KEYWORD_IF)) {
+    Token t = peek();
+    if (t.kind == TokenKind::OBJECT) {
+        return parse_object_declaration();
+    } else if (t.kind == TokenKind::ACTION) {
+        return parse_action_declaration();
+    } else if (t.kind == TokenKind::IF) {
         return parse_if_statement();
-    }
-    if (match(TokenType::KEYWORD_WHILE)) {
+    } else if (t.kind == TokenKind::LOOP) {
         return parse_while_statement();
+    } else {
+        return parse_assignment_or_expression();
     }
-    
-    // ... rest of your existing statement parsing (assignments, method calls) ...
 }
 
 std::shared_ptr<ASTNode> Parser::parse_if_statement() {
+    consume(); // absorb 'if'
     auto node = std::make_shared<IfStatementNode>();
-    consume(TokenType::OPEN_PAREN, "Expected '(' after 'if'.");
     node->condition = parse_expression();
-    consume(TokenType::CLOSE_PAREN, "Expected ')' after condition.");
-    
-    consume(TokenType::OPEN_BRACE, "Expected '{' to start 'if' body block.");
-    while (!check(TokenType::CLOSE_BRACE) && !is_at_end()) {
-        node->then_branch.push_back(parse_statement());
+    expect(TokenKind::COLON, "Expected ':' after if condition");
+    expect(TokenKind::NEWLINE, "Expected newline after if statement");
+    expect(TokenKind::INDENT, "Expected indented block for if body");
+
+    while (peek().kind != TokenKind::DEDENT && peek().kind != TokenKind::END_OF_FILE) {
+        if (peek().kind == TokenKind::NEWLINE) { consume(); continue; }
+        if (auto stmt = parse_statement()) node->then_branch.push_back(stmt);
     }
-    consume(TokenType::CLOSE_BRACE, "Expected '}' to close 'if' body block.");
-    
-    if (match(TokenType::KEYWORD_ELSE)) {
-        consume(TokenType::OPEN_BRACE, "Expected '{' to start 'else' body block.");
-        while (!check(TokenType::CLOSE_BRACE) && !is_at_end()) {
-            node->else_branch.push_back(parse_statement());
+    expect(TokenKind::DEDENT, "Expected dedent alignment at end of if block");
+
+    if (peek().kind == TokenKind::ELSE) {
+        consume(); // absorb 'else'
+        expect(TokenKind::COLON, "Expected ':' after else");
+        expect(TokenKind::NEWLINE, "Expected newline after else statement");
+        expect(TokenKind::INDENT, "Expected indented block for else body");
+
+        while (peek().kind != TokenKind::DEDENT && peek().kind != TokenKind::END_OF_FILE) {
+            if (peek().kind == TokenKind::NEWLINE) { consume(); continue; }
+            if (auto stmt = parse_statement()) node->else_branch.push_back(stmt);
         }
-        consume(TokenType::CLOSE_BRACE, "Expected '}' to close 'else' body block.");
+        expect(TokenKind::DEDENT, "Expected dedent alignment at end of else block");
     }
+    return node;
+}
+
+std::shared_ptr<ASTNode> Parser::parse_while_statement() {
+    consume(); // absorb 'loop'
+    auto node = std::make_shared<WhileStatementNode>();
+    node->condition = parse_expression();
+    expect(TokenKind::COLON, "Expected ':' after loop condition");
+    expect(TokenKind::NEWLINE, "Expected newline after loop statement");
+    expect(TokenKind::INDENT, "Expected indented block for loop body");
+
+    while (peek().kind != TokenKind::DEDENT && peek().kind != TokenKind::END_OF_FILE) {
+        if (peek().kind == TokenKind::NEWLINE) { consume(); continue; }
+        if (auto stmt = parse_statement()) node->body.push_back(stmt);
+    }
+    expect(TokenKind::DEDENT, "Expected dedent alignment at end of loop block");
     return node;
 }
 

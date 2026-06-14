@@ -35,6 +35,13 @@ void NativeCodeGen::visit(const std::shared_ptr<ASTNode>& node) {
         case ASTNodeKind::VAR_ASSIGN:
             visit_var_assign(std::static_pointer_cast<VariableAssignmentNode>(node));
             break;
+        // Add these two cases:
+        case ASTNodeKind::IF_STATEMENT:
+            visit_if_statement(std::static_pointer_cast<IfStatementNode>(node));
+            break;
+        case ASTNodeKind::WHILE_STATEMENT:
+            visit_while_statement(std::static_pointer_cast<WhileStatementNode>(node));
+            break;
         case ASTNodeKind::IDENTIFIER:
         case ASTNodeKind::LITERAL_NUMBER:
         case ASTNodeKind::LITERAL_STRING:
@@ -190,7 +197,50 @@ void NativeCodeGen::visit_expression(const std::shared_ptr<ExpressionNode>& node
     }
 }
 
+void NativeCodeGen::visit_if_statement(const std::shared_ptr<IfStatementNode>& node) {
+    write_indent();
+    ss << "if (";
+    visit_expression(node->condition);
+    ss << ") {\n";
+    
+    indent_level++;
+    for (const auto& stmt : node->then_branch) {
+        visit(stmt);
+    }
+    indent_level--;
+    
+    write_indent();
+    ss << "}";
+    
+    if (!node->else_branch.empty()) {
+        ss << " else {\n";
+        indent_level++;
+        for (const auto& stmt : node->else_branch) {
+            visit(stmt);
+        }
+        indent_level--;
+        write_indent();
+        ss << "}\n";
+    } else {
+        ss << "\n";
+    }
+}
 
+void NativeCodeGen::visit_while_statement(const std::shared_ptr<WhileStatementNode>& node) {
+    write_indent();
+    ss << "while (";
+    visit_expression(node->condition);
+    ss << ") {\n";
+    
+    indent_level++;
+    for (const auto& stmt : node->body) {
+        visit(stmt);
+    }
+    indent_level--;
+    
+    write_indent();
+    ss << "}\n";
+}
 
 std::string NativeCodeGen::get_stdlib_bootstrap() {
     return R"aero_bootstrap(#include <iostream>

@@ -47,6 +47,25 @@ bool SemanticAnalyzer::visit(const std::shared_ptr<ASTNode>& node) {
             return visit_action_decl(std::static_pointer_cast<ActionDeclarationNode>(node));
         case ASTNodeKind::VAR_ASSIGN:
             return visit_var_assign(std::static_pointer_cast<VariableAssignmentNode>(node));
+        case ASTNodeKind::IF_STATEMENT: {
+            auto if_node = std::static_pointer_cast<IfStatementNode>(node);
+            if (!visit_expression(if_node->condition)) return false;
+            push_scope();
+            for (const auto& stmt : if_node->then_branch) if (!visit(stmt)) return false;
+            pop_scope();
+            push_scope();
+            for (const auto& stmt : if_node->else_branch) if (!visit(stmt)) return false;
+            pop_scope();
+            return true;
+        }
+        case ASTNodeKind::WHILE_STATEMENT: {
+            auto while_node = std::static_pointer_cast<WhileStatementNode>(node);
+            if (!visit_expression(while_node->condition)) return false;
+            push_scope();
+            for (const auto& stmt : while_node->body) if (!visit(stmt)) return false;
+            pop_scope();
+            return true;
+        }
         case ASTNodeKind::IDENTIFIER:
         case ASTNodeKind::LITERAL_NUMBER:
         case ASTNodeKind::LITERAL_STRING:
@@ -139,5 +158,35 @@ bool SemanticAnalyzer::visit_expression(const std::shared_ptr<ExpressionNode>& n
             if (!visit_expression(arg)) return false;
         }
     }
+    return true;
+}
+
+bool SemanticAnalyzer::visit_if_statement(const std::shared_ptr<IfStatementNode>& node) {
+    if (!visit_expression(node->condition)) return false;
+    
+    push_scope();
+    for (const auto& stmt : node->then_branch) {
+        if (!visit(stmt)) return false;
+    }
+    pop_scope();
+    
+    push_scope();
+    for (const auto& stmt : node->else_branch) {
+        if (!visit(stmt)) return false;
+    }
+    pop_scope();
+    
+    return true;
+}
+
+bool SemanticAnalyzer::visit_while_statement(const std::shared_ptr<WhileStatementNode>& node) {
+    if (!visit_expression(node->condition)) return false;
+    
+    push_scope();
+    for (const auto& stmt : node->body) {
+        if (!visit(stmt)) return false;
+    }
+    pop_scope();
+    
     return true;
 }

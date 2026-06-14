@@ -1,5 +1,5 @@
-#ifndef AERO_ANALYZER_HPP
-#define AERO_ANALYZER_HPP
+#ifndef CHOLA_ANALYZER_HPP
+#define CHOLA_ANALYZER_HPP
 
 #include "parser.hpp"
 #include <unordered_map>
@@ -33,6 +33,8 @@ private:
     bool visit_action_decl(const std::shared_ptr<ActionDeclarationNode>& node);
     bool visit_var_assign(const std::shared_ptr<VariableAssignmentNode>& node);
     bool visit_expression(const std::shared_ptr<ExpressionNode>& node);
+    bool visit_if_statement(const std::shared_ptr<IfStatementNode>& node);
+    bool visit_while_statement(const std::shared_ptr<WhileStatementNode>& node);
 };
 
-#endif // AERO_ANALYZER_HPP
+#endif // CHOLA_ANALYZER_HPP

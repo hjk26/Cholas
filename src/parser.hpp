@@ -12,11 +12,13 @@ enum class ASTNodeKind {
     OBJECT_DECL,
     ACTION_DECL,
     VAR_ASSIGN,
-    METHOD_CALL,
+    IF_STATEMENT,
+    WHILE_STATEMENT,
     IDENTIFIER,
     LITERAL_NUMBER,
     LITERAL_STRING,
-    BINARY_EXPR
+    BINARY_EXPR,
+    METHOD_CALL
 };
 
 struct ASTNode {
@@ -25,7 +27,6 @@ struct ASTNode {
     explicit ASTNode(ASTNodeKind k) : kind(k) {}
 };
 
-// Represents a variable value, structural identifier, or method invocation component
 struct ExpressionNode : public ASTNode {
     explicit ExpressionNode(ASTNodeKind k) : ASTNode(k) {}
 };
@@ -54,17 +55,16 @@ struct BinaryExpressionNode : public ExpressionNode {
 };
 
 struct MethodCallNode : public ExpressionNode {
-    std::string object_scope; // empty if local action call
+    std::string object_scope; 
     std::string action_name;
     std::vector<std::shared_ptr<ExpressionNode>> arguments;
     MethodCallNode(std::string obj, std::string act, std::vector<std::shared_ptr<ExpressionNode>> args)
         : ExpressionNode(ASTNodeKind::METHOD_CALL), object_scope(std::move(obj)), action_name(std::move(act)), arguments(std::move(args)) {}
 };
 
-// Layout Statement Structures
 struct VariableAssignmentNode : public ASTNode {
     std::string target_name;
-    std::string modifier; // "=", "+=", etc.
+    std::string modifier; 
     std::shared_ptr<ExpressionNode> value;
     VariableAssignmentNode(std::string name, std::string mod, std::shared_ptr<ExpressionNode> val)
         : ASTNode(ASTNodeKind::VAR_ASSIGN), target_name(std::move(name)), modifier(std::move(mod)), value(std::move(val)) {}
@@ -80,9 +80,22 @@ struct ActionDeclarationNode : public ASTNode {
 
 struct ObjectDeclarationNode : public ASTNode {
     std::string name;
-    std::vector<std::shared_ptr<ASTNode>> members; // Variables and Actions
+    std::vector<std::shared_ptr<ASTNode>> members; 
     ObjectDeclarationNode(std::string n, std::vector<std::shared_ptr<ASTNode>> mems)
         : ASTNode(ASTNodeKind::OBJECT_DECL), name(std::move(n)), members(std::move(mems)) {}
+};
+
+struct IfStatementNode : public ASTNode {
+    std::shared_ptr<ExpressionNode> condition;
+    std::vector<std::shared_ptr<ASTNode>> then_branch;
+    std::vector<std::shared_ptr<ASTNode>> else_branch;
+    IfStatementNode() : ASTNode(ASTNodeKind::IF_STATEMENT) {}
+};
+
+struct WhileStatementNode : public ASTNode {
+    std::shared_ptr<ExpressionNode> condition;
+    std::vector<std::shared_ptr<ASTNode>> body;
+    WhileStatementNode() : ASTNode(ASTNodeKind::WHILE_STATEMENT) {}
 };
 
 struct ProgramNode : public ASTNode {
@@ -105,6 +118,8 @@ private:
     Token expect(TokenKind kind, const std::string& error_message);
     
     std::shared_ptr<ASTNode> parse_statement();
+    std::shared_ptr<ASTNode> parse_if_statement();
+    std::shared_ptr<ASTNode> parse_while_statement();
     std::shared_ptr<ASTNode> parse_object_declaration();
     std::shared_ptr<ASTNode> parse_action_declaration();
     std::shared_ptr<ASTNode> parse_assignment_or_expression();
