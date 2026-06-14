@@ -1,0 +1,6 @@
+# System input/output abstractions for the layman
+object logger:
+    prefix = "[Aero Output] "
+
+    action write_log(message):
+        print(self.prefix + message)

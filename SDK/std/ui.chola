@@ -1,0 +1,4 @@
+# Layout configuration helpers for custom desktop viewports
+object window_builder:
+    action construct_panel(x, y, label):
+        ui.panel(x, y, 300, 400, label)

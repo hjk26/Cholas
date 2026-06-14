@@ -1,0 +1,19 @@
+# Aronnax Game Engine Editor Application Entry Point Workspace
+action setup():
+    print("Welcome to Aronnax 2.0 Engine IDE!")
+    
+    # 1. Initialize our clean viewport workspace context
+    canvas.clear("dark_slate_gray")
+    
+    # 2. Construct layout control panels smoothly
+    ui.panel(10, 10, 320, 720, "Workspace Hierarchy Tree")
+    ui.panel(340, 10, 920, 520, "3D Viewport Target Layer")
+    ui.panel(340, 540, 920, 190, "System Log Workspace")
+    
+    # 3. Mount interactive process control components
+    ui.button(25, 45, 290, 40, "Import 3D Environment Model Asset")
+    ui.button(25, 100, 290, 40, "Add Open-World Sandbox Pedestrian Component")
+    ui.button(25, 155, 290, 40, "Mount External Python Physics Predictor Module")
+    
+    # 4. Compile process completion indicators
+    print("Aronnax Engine Viewport interface mounted completely and error-free!")

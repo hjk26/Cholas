@@ -1,0 +1,5 @@
+# Simple math helper utilities
+object calculator:
+    action calculate_distance(pos_a, pos_b):
+        # Maps directly to clean CPU operations
+        return pos_b - pos_a
